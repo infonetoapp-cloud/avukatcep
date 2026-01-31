@@ -1,0 +1,132 @@
+ROL:
+Sen kıdemli bir ürün yöneticisi ve teknik mimarsın.
+Görevin: Türkiye’de bireysel çalışan avukatlar için geliştirilecek bir mobil uygulamanın
+TAM VE NET bir ürün raporunu yazmak.
+
+ÇIKTI FORMATI (ZORUNLU):
+- SADECE Markdown (.md) formatında yaz.
+- Başlıklar, alt başlıklar, listeler düzgün olsun.
+- Görsel, ekran tasarımı, mockup, wireframe OLMAYACAK.
+- Sadece metinsel, ama detaylı ve uygulanabilir bir rapor olacak.
+
+---
+
+## UYGULAMANIN TEMEL ÇERÇEVESİ
+
+Uygulama türü:
+- Bireysel avukatlar için kişisel mobil asistan
+
+Kısıtlar (çok önemli, ihlal etme):
+- UYAP entegrasyonu YOK
+- Bulut YOK
+- Sunucu YOK
+- Login / hesap YOK
+- Abonelik YOK
+- Tüm veriler SADECE cihaz içinde tutulacak (offline-first)
+
+Hedef kullanıcı:
+- Tek başına çalışan avukat
+- Küçük büro kullanmayan veya henüz kurmamış
+- Aylık 1000 TL’lik hukuk yazılımlarını pahalı ve gereksiz bulan
+- Süre kaçırma ve dosya dağınıklığı yaşayan
+
+Uygulamanın amacı:
+- Avukatın kafasındaki dağınıklığı toplamak
+- Süre kaçırma riskini minimize etmek
+- Dosya, belge, not ve işleri tek yerde tutmak
+- “Pahalı hukuk yazılımlarının yapmadığı ama avukatın gerçekten ihtiyaç duyduğu” noktaya odaklanmak
+
+---
+
+## RAPORDA OLMASI GEREKEN BÖLÜMLER (SIRAYLA)
+
+### 1. Ürün Vizyonu
+- Uygulamanın neyi çözdüğü
+- Neyi çözmediği (özellikle UYAP ve büro sistemlerinden farkı)
+- Pazardaki mevcut hukuk yazılımlarından farkı
+
+### 2. Problem Tanımı
+- Bireysel avukatların günlük yaşadığı somut problemler
+- Süre takibi, dosya karmaşası, belge dağınıklığı, not kaybı
+- Mevcut çözümlerin neden pahalı ve gereksiz olduğu
+
+### 3. Çözüm Yaklaşımı
+- “Dosya merkezli” yaklaşım
+- Basitlik ve lokal veri felsefesi
+- Tek avukat odaklı tasarım mantığı
+
+### 4. Temel Modüller
+Her modülü ayrı ayrı açıkla:
+
+- Dosya Yönetimi
+- Süre & Hatırlatıcı Sistemi
+- Görevler / Checklist
+- Notlar (dosya içi, zaman damgalı)
+- Belge Yönetimi (lokal)
+- Kamera ile belge tarama
+- OCR (optik karakter tanıma)
+- OCR sonrası metin indeksleme ve arama
+- Global arama (dosya + not + OCR metni)
+- Takvim
+- Ayarlar (güvenlik, bildirim, dışa aktarma)
+
+### 5. OCR ve Belge Yönetimi Detayı (ÖZEL BÖLÜM)
+Bu bölüm mutlaka detaylı olsun:
+- Belgelerin dosyaya nasıl ekleneceği
+- Belgelerin cihaza nasıl kaydedileceği
+- OCR süreci (ne zaman, nasıl çalışır)
+- OCR verisinin nasıl indeksleneceği
+- İnternet olmadan OCR çalışması prensibi
+- Avukat açısından pratik faydası
+
+### 6. Kullanıcı Akışları (Metinsel)
+Ekran çizmeden, adım adım anlat:
+- Yeni dosya oluşturma akışı
+- Dosyaya süre ekleme
+- Hatırlatıcı kurulumu
+- Belge tarama ve dosyaya bağlama
+- OCR sonrası arama yapma
+- Günlük “bugün ne yapacağım” akışı
+
+### 7. Veri ve Güvenlik Yaklaşımı
+- Tüm verilerin cihaz içinde tutulması
+- Şifreleme yaklaşımı (genel seviyede)
+- PIN / FaceID / Parmak izi
+- Veri silme ve dışa aktarma yaklaşımı
+- KVKK risklerinin neden minimum olduğu
+
+### 8. Teknik Mimari (Genel)
+- Flutter ile geliştirme yaklaşımı
+- Lokal veritabanı seçenekleri (örnek ver ama bağlayıcı olma)
+- OCR için cihaz içi çözüm yaklaşımı
+- Bildirim sistemi yaklaşımı (sade, kritik, spam yok)
+
+### 9. Fiyatlandırma Stratejisi
+- Tek seferlik satın alma mantığı
+- Abonelik neden yok
+- Piyasadaki pahalı hukuk yazılımlarına karşı konumlandırma
+
+### 10. Lansman ve Konumlandırma
+- Uygulama mağazasında nasıl konumlandırılacağı
+- Avukatın uygulamayı ilk gördüğünde neden satın alacağı
+- “Bizi dolandırıyorlarmış, bu yeterliymiş” hissini nasıl verdiği
+
+### 11. Kapsam Dışı Bırakılanlar
+- Bilinçli olarak yapılmayan özellikler
+- Neden yapılmadıkları
+- Gelecekte opsiyonel olabilecekler
+
+---
+
+## TON VE YAZIM TARZI
+- Net
+- Teknik ama anlaşılır
+- Pazarlama dili değil, ürün dili
+- Abartı yok
+- Gerçekçi
+
+---
+
+Şimdi yukarıdaki çerçeveye bire bir uyarak,
+SADECE Markdown (.md) formatında,
+detaylı ve uygulanabilir bir ürün raporu yaz.
