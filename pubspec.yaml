@@ -1,5 +1,5 @@
 name: avukat
-description: "Avukatlar için agresif süre takip asistanı"
+description: "AvukatPro - Avukatlar için profesyonel süre takip asistanı"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -72,6 +72,10 @@ dependencies:
   json_annotation: ^4.8.1
   path: ^1.9.0
   shared_preferences: ^2.5.4
+  firebase_core: ^4.4.0
+  flutter_native_splash: ^2.4.7
+  smooth_page_indicator: ^2.0.1
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
@@ -84,6 +88,7 @@ dev_dependencies:
   freezed: ^2.4.7
   json_serializable: ^6.7.1
   drift_dev: ^2.26.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -91,6 +96,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/
+    - assets/icon/
 
   fonts:
     - family: Inter
@@ -104,37 +110,33 @@ flutter:
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
 
-  # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
-
-  # An image asset can refer to one or more resolution-specific "variants", see
-  # https://flutter.dev/to/resolution-aware-images
-
-  # For details regarding adding assets from package dependencies, see
-  # https://flutter.dev/to/asset-from-package
-
-  # To add custom fonts to your application, add a fonts section here,
-  # in this "flutter" section. Each entry in this list should have a
-  # "family" key with the font family name, and a "fonts" key with a
-  # list giving the asset and other descriptors for the font. For
-  # example:
-  # fonts:
-  #   - family: Schyler
-  #     fonts:
-  #       - asset: fonts/Schyler-Regular.ttf
-  #       - asset: fonts/Schyler-Italic.ttf
-  #         style: italic
-  #   - family: Trajan Pro
-  #     fonts:
-  #       - asset: fonts/TrajanPro.ttf
-  #       - asset: fonts/TrajanPro_Bold.ttf
-  #         weight: 700
+# Native Splash Screen Configuration
+flutter_native_splash:
+  color: "#6B4EFF"
+  image: assets/icon/app_icon.png
+  color_dark: "#1A1A2E"
+  image_dark: assets/icon/app_icon.png
+  android_12:
+    color: "#6B4EFF"
+    icon_background_color: "#6B4EFF"
+    image: assets/icon/app_icon.png
+    color_dark: "#1A1A2E"
+    icon_background_color_dark: "#1A1A2E"
+    image_dark: assets/icon/app_icon.png
 
 # Linux record package override (fix version mismatch)
 dependency_overrides:
   record_linux: ^1.0.0
+
+# App Icon Configuration
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#6366F1"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package

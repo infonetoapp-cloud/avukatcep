@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AvukatPro - Gizlilik Politikası. Avukatlar için profesyonel süre takip asistanı uygulamasının gizlilik ve veri koruma politikası.">
+    <meta name="keywords" content="avukat, hukuk, gizlilik, veri koruma, KVKK, mobil uygulama">
+    <meta name="author" content="AvukatPro">
+    <title>AvukatPro - Gizlilik Politikası</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #1557b0;
+            --text-color: #202124;
+            --text-secondary: #5f6368;
+            --background: #ffffff;
+            --surface: #f8f9fa;
+            --border: #dadce0;
+            --success: #34a853;
+            --warning: #fbbc04;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text-color);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            margin: 0 auto 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .last-updated {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid var(--border);
+        }
+
+        .section h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section h2 .icon {
+            font-size: 1.8rem;
+        }
+
+        .section h3 {
+            color: var(--text-color);
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin: 24px 0 12px 0;
+        }
+
+        .section p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .section ul {
+            color: var(--text-secondary);
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .section ul li {
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border: 1px solid #a5d6a7;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .highlight-box.warning {
+            background: linear-gradient(135deg, #fff3e0 0%, #fff8e1 100%);
+            border-color: #ffcc80;
+        }
+
+        .highlight-box.info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #e8eaf6 100%);
+            border-color: #90caf9;
+        }
+
+        .highlight-box p {
+            margin: 0;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: rgba(0,0,0,0.02);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge.local {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge.optional {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer h3 {
+            color: var(--text-color);
+            margin-bottom: 16px;
+        }
+
+        .footer p {
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .copyright {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .toc {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border);
+        }
+
+        .toc h3 {
+            margin-bottom: 16px;
+            color: var(--text-color);
+        }
+
+        .toc ul {
+            list-style: none;
+            margin: 0;
+        }
+
+        .toc ul li {
+            margin-bottom: 8px;
+        }
+
+        .toc ul li a {
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toc ul li a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 40px 16px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .section {
+                padding: 24px 20px;
+            }
+
+            .data-table {
+                font-size: 0.9rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="100" rx="20" fill="#1a73e8"/>
+                    <path d="M50 20L25 35V65L50 80L75 65V35L50 20Z" stroke="white" stroke-width="3" fill="none"/>
+                    <path d="M50 35V65M35 42.5L50 50L65 42.5" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="50" cy="50" r="8" fill="white"/>
+                </svg>
+            </div>
+            <h1>Gizlilik Politikası</h1>
+            <p class="subtitle">AvukatPro - Avukatlar İçin Profesyonel Süre Takip Asistanı</p>
+            <span class="last-updated">Son Güncelleme: 1 Şubat 2026</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- İçindekiler -->
+        <nav class="toc">
+            <h3>📋 İçindekiler</h3>
+            <ul>
+                <li><a href="#giris">1. Giriş ve Genel Bakış</a></li>
+                <li><a href="#toplanan-veriler">2. Toplanan Veriler</a></li>
+                <li><a href="#veri-kullanimi">3. Verilerin Kullanımı</a></li>
+                <li><a href="#veri-depolama">4. Veri Depolama ve Güvenlik</a></li>
+                <li><a href="#ucuncu-taraf">5. Üçüncü Taraf Hizmetleri</a></li>
+                <li><a href="#kullanici-haklari">6. Kullanıcı Hakları</a></li>
+                <li><a href="#cocuk-guvenligi">7. Çocukların Gizliliği</a></li>
+                <li><a href="#degisiklikler">8. Politika Değişiklikleri</a></li>
+                <li><a href="#iletisim">9. İletişim</a></li>
+            </ul>
+        </nav>
+
+        <!-- 1. Giriş -->
+        <section class="section" id="giris">
+            <h2><span class="icon">📌</span> 1. Giriş ve Genel Bakış</h2>
+            <p>
+                AvukatPro ("Uygulama", "biz", "bizim"), bireysel avukatların profesyonel süre takibi, dosya yönetimi ve 
+                iş akışı organizasyonu için tasarlanmış bir mobil uygulamadır. Gizliliğinize saygı duyuyoruz ve 
+                kişisel verilerinizin korunmasını en üst düzeyde önemsiyoruz.
+            </p>
+            <p>
+                Bu Gizlilik Politikası, uygulamayı kullandığınızda hangi bilgilerin toplandığını, bu bilgilerin 
+                nasıl kullanıldığını, saklandığını ve korunduğunu açıklamaktadır.
+            </p>
+            
+            <div class="highlight-box">
+                <p>✅ <strong>Temel İlkemiz:</strong> AvukatPro, "Offline-First" (çevrimdışı öncelikli) prensibiyle 
+                tasarlanmıştır. Tüm verileriniz yalnızca kendi cihazınızda saklanır ve internet bağlantısı olmadan 
+                tam işlevsellik sunar.</p>
+            </div>
+
+            <h3>Kapsam</h3>
+            <p>Bu politika aşağıdaki durumlar için geçerlidir:</p>
+            <ul>
+                <li>Android ve iOS platformlarında AvukatPro uygulamasının kullanımı</li>
+                <li>Uygulama içi tüm özellikler ve işlevler</li>
+                <li>İsteğe bağlı Google Drive yedekleme hizmeti</li>
+            </ul>
+        </section>
+
+        <!-- 2. Toplanan Veriler -->
+        <section class="section" id="toplanan-veriler">
+            <h2><span class="icon">📊</span> 2. Toplanan Veriler</h2>
+            
+            <h3>2.1 Kullanıcı Tarafından Girilen Veriler</h3>
+            <p>Uygulamayı kullanırken aşağıdaki bilgileri siz girersiniz:</p>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Veri Türü</th>
+                        <th>Açıklama</th>
+                        <th>Depolama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dosya Bilgileri</td>
+                        <td>Dava numarası, müvekkil adı, mahkeme bilgisi, dosya notları</td>
+                        <td><span class="badge local">Yerel Cihaz</span></td>
+                    </tr>
+                    <tr>
+                        <td>Süre ve Hatırlatıcılar</td>
+                        <td>Tebligat tarihleri, duruşma tarihleri, yasal süre takipleri</td>
+                        <td><span class="badge local">Yerel Cihaz</span></td>
+                    </tr>
+                    <tr>
+                        <td>Görevler ve Notlar</td>
+                        <td>Yapılacaklar listesi, dosya notları, sesli notlar</td>
+                        <td><span class="badge local">Yerel Cihaz</span></td>
+                    </tr>
+                    <tr>
+                        <td>Belgeler</td>
+                        <td>Taranan belgeler, fotoğraflar, PDF dosyaları</td>
+                        <td><span class="badge local">Yerel Cihaz</span></td>
+                    </tr>
+                    <tr>
+                        <td>OCR Verileri</td>
+                        <td>Belgelerden çıkarılan metin içerikleri</td>
+                        <td><span class="badge local">Yerel Cihaz</span></td>
+                    </tr>
+                    <tr>
+                        <td>Uygulama Ayarları</td>
+                        <td>Tema tercihi, bildirim ayarları, PIN kodu</td>
+                        <td><span class="badge local">Yerel Cihaz</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>2.2 Otomatik Olarak Toplanan Veriler</h3>
+            <div class="highlight-box info">
+                <p>ℹ️ AvukatPro, analitik veya izleme amaçlı herhangi bir veri <strong>toplamaz</strong>. 
+                Kullanım istatistikleri, cihaz bilgileri veya konum verileri sunucularımıza gönderilmez.</p>
+            </div>
+
+            <h3>2.3 İsteğe Bağlı Veriler (Google Drive Yedekleme)</h3>
+            <p>
+                Google Drive yedekleme özelliğini kullanmayı tercih ederseniz, aşağıdaki bilgiler işlenir:
+            </p>
+            <ul>
+                <li><strong>Google Hesap E-postası:</strong> Kimlik doğrulama için</li>
+                <li><strong>Yedek Dosyaları:</strong> Şifrelenmiş yedek verileriniz Google Drive hesabınızda saklanır</li>
+            </ul>
+            <div class="highlight-box warning">
+                <p>⚠️ Google Drive yedeklemesi tamamen isteğe bağlıdır. Bu özelliği etkinleştirmeden uygulamanın 
+                tüm işlevlerini kullanabilirsiniz.</p>
+            </div>
+        </section>
+
+        <!-- 3. Veri Kullanımı -->
+        <section class="section" id="veri-kullanimi">
+            <h2><span class="icon">⚙️</span> 3. Verilerin Kullanımı</h2>
+            
+            <h3>3.1 Verilerinizi Nasıl Kullanıyoruz</h3>
+            <p>Girdiğiniz veriler yalnızca aşağıdaki amaçlarla kullanılır:</p>
+            <ul>
+                <li>Dava dosyalarınızı düzenleme ve yönetme</li>
+                <li>Yasal süreleri takip etme ve size hatırlatmalar gönderme</li>
+                <li>Belgelerinizi tarama, saklama ve arama yapma</li>
+                <li>Sesli not kaydetme ve dinleme</li>
+                <li>İsteğe bağlı olarak verilerinizi yedekleme</li>
+            </ul>
+
+            <h3>3.2 Verilerinizi Nasıl Kullanmıyoruz</h3>
+            <div class="highlight-box">
+                <p>🚫 Verileriniz <strong>ASLA</strong> aşağıdaki amaçlarla kullanılmaz:</p>
+            </div>
+            <ul>
+                <li>Üçüncü taraflara satılmaz veya paylaşılmaz</li>
+                <li>Reklam veya pazarlama amacıyla kullanılmaz</li>
+                <li>Profilleme veya davranış analizi yapılmaz</li>
+                <li>Sunucularımıza aktarılmaz veya analiz edilmez</li>
+            </ul>
+        </section>
+
+        <!-- 4. Veri Depolama ve Güvenlik -->
+        <section class="section" id="veri-depolama">
+            <h2><span class="icon">🔒</span> 4. Veri Depolama ve Güvenlik</h2>
+
+            <h3>4.1 Yerel Depolama</h3>
+            <p>Tüm verileriniz cihazınızın yerel depolama alanında güvenli bir şekilde saklanır:</p>
+            <ul>
+                <li><strong>SQLite Veritabanı:</strong> Yapılandırılmış veriler için</li>
+                <li><strong>Dosya Sistemi:</strong> Belgeler, görseller ve ses kayıtları için</li>
+                <li><strong>Güvenli Depolama:</strong> PIN ve hassas ayarlar için şifreli depolama</li>
+            </ul>
+
+            <h3>4.2 Güvenlik Önlemleri</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Güvenlik Özelliği</th>
+                        <th>Açıklama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>PIN Kilidi</td>
+                        <td>4-6 haneli kişisel şifre ile uygulama erişim koruması</td>
+                    </tr>
+                    <tr>
+                        <td>Biyometrik Doğrulama</td>
+                        <td>Parmak izi ve yüz tanıma desteği (cihaz destekliyorsa)</td>
+                    </tr>
+                    <tr>
+                        <td>Şifreli Yedekleme</td>
+                        <td>Yedek dosyaları AES şifreleme ile korunur</td>
+                    </tr>
+                    <tr>
+                        <td>Cihaz İçi İşleme</td>
+                        <td>OCR ve tüm işlemler internet bağlantısı olmadan cihaz üzerinde gerçekleşir</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>4.3 Veri Saklama Süresi</h3>
+            <p>
+                Verileriniz, siz silene veya uygulamayı kaldırana kadar cihazınızda kalır. 
+                Uygulamayı kaldırdığınızda tüm veriler cihazınızdan silinir.
+            </p>
+        </section>
+
+        <!-- 5. Üçüncü Taraf Hizmetleri -->
+        <section class="section" id="ucuncu-taraf">
+            <h2><span class="icon">🔗</span> 5. Üçüncü Taraf Hizmetleri</h2>
+
+            <h3>5.1 Google Drive (İsteğe Bağlı)</h3>
+            <p>
+                Google Drive yedekleme özelliğini etkinleştirdiğinizde, Google'ın 
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Gizlilik Politikası</a> 
+                geçerli olur. Yedek dosyalarınız sizin Google hesabınızda, sizin kontrolünüzde saklanır.
+            </p>
+            <ul>
+                <li>Yalnızca "drive.file" kapsamı kullanılır (sadece uygulama tarafından oluşturulan dosyalara erişim)</li>
+                <li>Drive'ınızdaki diğer dosyalara erişim izni istenmez</li>
+                <li>Yedekleme izinlerini istediğiniz zaman Google hesap ayarlarınızdan iptal edebilirsiniz</li>
+            </ul>
+
+            <h3>5.2 Google ML Kit (OCR)</h3>
+            <p>
+                Belge tarama ve metin tanıma (OCR) için Google ML Kit kullanılır. Bu işlem:
+            </p>
+            <ul>
+                <li>Tamamen cihaz üzerinde gerçekleşir</li>
+                <li>İnternet bağlantısı gerektirmez</li>
+                <li>Görüntüler veya metinler Google sunucularına gönderilmez</li>
+            </ul>
+
+            <h3>5.3 Firebase</h3>
+            <p>
+                Firebase yalnızca uygulama yapılandırması için kullanılır. Kullanıcı verileri, 
+                analitik veya crash raporları Firebase'e gönderilmez.
+            </p>
+        </section>
+
+        <!-- 6. Kullanıcı Hakları -->
+        <section class="section" id="kullanici-haklari">
+            <h2><span class="icon">⚖️</span> 6. Kullanıcı Hakları (KVKK ve GDPR)</h2>
+
+            <p>
+                6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve Avrupa Birliği Genel Veri Koruma 
+                Tüzüğü (GDPR) kapsamında aşağıdaki haklara sahipsiniz:
+            </p>
+
+            <h3>6.1 Haklarınız</h3>
+            <ul>
+                <li><strong>Erişim Hakkı:</strong> Verileriniz cihazınızda olduğu için her zaman tam erişime sahipsiniz</li>
+                <li><strong>Düzeltme Hakkı:</strong> Verilerinizi uygulama içinden istediğiniz zaman düzenleyebilirsiniz</li>
+                <li><strong>Silme Hakkı:</strong> Tek tek dosyaları silebilir veya uygulamayı kaldırarak tüm verileri silebilirsiniz</li>
+                <li><strong>Taşınabilirlik Hakkı:</strong> Yedekleme özelliği ile verilerinizi dışa aktarabilirsiniz</li>
+                <li><strong>İtiraz Hakkı:</strong> Veri işlemeye itiraz etmek için uygulamayı kullanmayı bırakabilirsiniz</li>
+            </ul>
+
+            <h3>6.2 Haklarınızı Nasıl Kullanabilirsiniz</h3>
+            <div class="highlight-box info">
+                <p>📱 Tüm verileriniz cihazınızda olduğu için, haklarınızı doğrudan uygulama üzerinden 
+                kullanabilirsiniz. Herhangi bir başvuru sürecine gerek yoktur.</p>
+            </div>
+        </section>
+
+        <!-- 7. Çocukların Gizliliği -->
+        <section class="section" id="cocuk-guvenligi">
+            <h2><span class="icon">👶</span> 7. Çocukların Gizliliği</h2>
+            <p>
+                AvukatPro, profesyonel avukatlar için tasarlanmış bir iş uygulamasıdır. 
+                Bu uygulama 18 yaşın altındaki bireylere yönelik değildir ve bilerek çocuklardan 
+                kişisel bilgi toplamıyoruz.
+            </p>
+            <p>
+                13 yaşın altındaki bir çocuğun uygulamayı kullandığını fark ederseniz, 
+                lütfen bizimle iletişime geçin.
+            </p>
+        </section>
+
+        <!-- 8. Politika Değişiklikleri -->
+        <section class="section" id="degisiklikler">
+            <h2><span class="icon">📝</span> 8. Politika Değişiklikleri</h2>
+            <p>
+                Bu Gizlilik Politikası'nı zaman zaman güncelleyebiliriz. Önemli değişiklikler olduğunda:
+            </p>
+            <ul>
+                <li>Politikanın "Son Güncelleme" tarihini değiştireceğiz</li>
+                <li>Uygulama içi bildirim ile sizi bilgilendireceğiz</li>
+                <li>Değişiklikler yayınlandıktan sonra uygulamayı kullanmaya devam etmeniz, 
+                    güncellenmiş politikayı kabul ettiğiniz anlamına gelir</li>
+            </ul>
+        </section>
+
+        <!-- 9. İletişim -->
+        <section class="section" id="iletisim">
+            <h2><span class="icon">📧</span> 9. İletişim</h2>
+            <p>
+                Bu Gizlilik Politikası veya veri uygulamalarımız hakkında sorularınız, 
+                endişeleriniz veya talepleriniz varsa lütfen bizimle iletişime geçin:
+            </p>
+            <ul>
+                <li><strong>E-posta:</strong> <a href="mailto:infonetoapp@gmail.com">infonetoapp@gmail.com</a></li>
+                <li><strong>Uygulama:</strong> Ayarlar → Hakkında → İletişim</li>
+            </ul>
+            <p>
+                Taleplerinize en geç 30 gün içinde yanıt vereceğiz.
+            </p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <h3>AvukatPro</h3>
+            <p>Avukatlar İçin Profesyonel Süre Takip Asistanı</p>
+            <p>Verileriniz sizin kontrolünüzde, her zaman güvende.</p>
+            
+            <div class="copyright">
+                <p>© 2026 AvukatPro. Tüm hakları saklıdır.</p>
+                <p>Bu uygulama 6698 sayılı KVKK ve GDPR ile uyumludur.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

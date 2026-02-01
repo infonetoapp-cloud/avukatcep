@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/preferences_service.dart';
 import '../../../core/services/security_service.dart';
 import '../../../core/services/backup_service.dart';
+import '../../../core/services/google_drive_service.dart';
+
+/// Gizlilik Politikası URL'i
+const String _privacyPolicyUrl = 'https://infonetoapp-cloud.github.io/avukatpro/privacy-policy.html';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -14,6 +19,22 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _isBackingUp = false;
   bool _isRestoring = false;
+  bool _isGoogleDriveBackingUp = false;
+  bool _isGoogleDriveRestoring = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkGoogleSignIn();
+  }
+
+  Future<void> _checkGoogleSignIn() async {
+    final service = ref.read(googleDriveServiceProvider);
+    final signedIn = await service.signInSilently();
+    if (mounted && signedIn) {
+      ref.read(isGoogleSignedInProvider.notifier).state = true;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +178,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 24),
 
+          // Google Drive Bölümü
+          _SectionHeader(title: 'Google Drive'),
+          const SizedBox(height: 8),
+          _buildGoogleDriveSection(colorScheme),
+
+          const SizedBox(height: 24),
+
           // Bildirimler Bölümü
           _SectionHeader(title: 'Bildirimler'),
           const SizedBox(height: 8),
@@ -201,10 +229,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-                title: const Text('Gizlilik'),
-                subtitle: const Text('Verileriniz sadece cihazınızda'),
+                title: const Text('Gizlilik Politikası'),
+                subtitle: const Text('KVKK ve GDPR uyumlu'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => _showPrivacyInfo(),
+                onTap: () => _showPrivacyPolicyDialog(),
               ),
             ],
           ),
@@ -531,50 +559,503 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  void _showPrivacyInfo() {
+  // ============ GOOGLE DRIVE ============
+
+  Widget _buildGoogleDriveSection(ColorScheme colorScheme) {
+    final googleDriveService = ref.watch(googleDriveServiceProvider);
+    final isSignedIn = ref.watch(isGoogleSignedInProvider);
+    final lastGoogleBackup = ref.watch(lastGoogleDriveBackupProvider);
+
+    return _SettingsCard(
+      children: [
+        // Google Hesabı
+        ListTile(
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: isSignedIn 
+                  ? Colors.green.withValues(alpha: 0.1)
+                  : colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              isSignedIn ? Icons.cloud_done : Icons.cloud_off,
+              color: isSignedIn ? Colors.green : colorScheme.onSurfaceVariant,
+            ),
+          ),
+          title: Text(isSignedIn 
+              ? googleDriveService.currentUser?.email ?? 'Bağlı'
+              : 'Google Hesabı'),
+          subtitle: Text(isSignedIn 
+              ? 'Bağlı'
+              : 'Giriş yapılmadı'),
+          trailing: isSignedIn
+              ? TextButton(
+                  onPressed: _signOutGoogleDrive,
+                  child: const Text('Çıkış'),
+                )
+              : FilledButton(
+                  onPressed: _signInGoogleDrive,
+                  child: const Text('Giriş'),
+                ),
+        ),
+        if (isSignedIn) ...[
+          const Divider(height: 1),
+          // Google Drive'a Yedekle
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blue.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.cloud_upload,
+                color: Colors.blue,
+              ),
+            ),
+            title: const Text('Drive\'a Yedekle'),
+            subtitle: lastGoogleBackup.when(
+              data: (date) => Text(
+                date != null
+                    ? 'Son: ${_formatDate(date)}'
+                    : 'Henüz yedeklenmedi',
+              ),
+              loading: () => const Text('Yükleniyor...'),
+              error: (_, __) => const Text('Bilinmiyor'),
+            ),
+            trailing: _isGoogleDriveBackingUp
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.chevron_right),
+            onTap: _isGoogleDriveBackingUp ? null : _backupToGoogleDrive,
+          ),
+          const Divider(height: 1),
+          // Drive'dan Geri Yükle
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.orange.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.cloud_download,
+                color: Colors.orange,
+              ),
+            ),
+            title: const Text('Drive\'dan Geri Yükle'),
+            subtitle: const Text('Bulut yedeklerini görüntüle'),
+            trailing: _isGoogleDriveRestoring
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.chevron_right),
+            onTap: _isGoogleDriveRestoring ? null : _showGoogleDriveBackups,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _signInGoogleDrive() async {
+    final service = ref.read(googleDriveServiceProvider);
+    final result = await service.signIn();
+
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      ref.read(isGoogleSignedInProvider.notifier).state = true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? 'Giriş başarılı'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else if (!result.isCancelled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.error ?? 'Giriş başarısız'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _signOutGoogleDrive() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Google Çıkış'),
+        content: const Text('Google hesabından çıkmak istediğinizden emin misiniz?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('İptal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Çıkış'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      final service = ref.read(googleDriveServiceProvider);
+      await service.signOut();
+      ref.read(isGoogleSignedInProvider.notifier).state = false;
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Google hesabından çıkış yapıldı')),
+        );
+      }
+    }
+  }
+
+  Future<void> _backupToGoogleDrive() async {
+    setState(() => _isGoogleDriveBackingUp = true);
+
+    try {
+      final service = ref.read(googleDriveServiceProvider);
+      final result = await service.backupToGoogleDrive();
+
+      if (!mounted) return;
+
+      if (result.isSuccess) {
+        ref.invalidate(lastGoogleDriveBackupProvider);
+        ref.invalidate(googleDriveBackupsProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Google Drive yedekleme başarılı: ${result.fileName}'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.error ?? 'Yedekleme başarısız'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isGoogleDriveBackingUp = false);
+      }
+    }
+  }
+
+  Future<void> _showGoogleDriveBackups() async {
+    final backups = await ref.read(googleDriveBackupsProvider.future);
+
+    if (!mounted) return;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        minChildSize: 0.3,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) => Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Icon(Icons.cloud, color: Colors.blue),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Google Drive Yedekleri',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: backups.isEmpty
+                  ? const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.cloud_off, size: 48, color: Colors.grey),
+                          SizedBox(height: 12),
+                          Text('Henüz yedek yok'),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: scrollController,
+                      itemCount: backups.length,
+                      itemBuilder: (context, index) {
+                        final backup = backups[index];
+                        return ListTile(
+                          leading: const Icon(Icons.cloud, color: Colors.blue),
+                          title: Text(backup.name),
+                          subtitle: Text(
+                            '${backup.formattedDate} • ${backup.formattedSize}',
+                          ),
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) async {
+                              if (value == 'restore') {
+                                Navigator.pop(context);
+                                await _restoreFromGoogleDrive(backup.id, backup.name);
+                              } else if (value == 'delete') {
+                                final confirm = await showDialog<bool>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: const Text('Sil'),
+                                    content: Text('${backup.name} silinsin mi?'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(ctx, false),
+                                        child: const Text('İptal'),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () => Navigator.pop(ctx, true),
+                                        style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                                        child: const Text('Sil'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (confirm == true) {
+                                  final service = ref.read(googleDriveServiceProvider);
+                                  await service.deleteBackup(backup.id);
+                                  ref.invalidate(googleDriveBackupsProvider);
+                                  Navigator.pop(context);
+                                  _showGoogleDriveBackups();
+                                }
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: 'restore',
+                                child: ListTile(
+                                  leading: Icon(Icons.restore, color: Colors.green),
+                                  title: Text('Geri Yükle'),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                              const PopupMenuItem(
+                                value: 'delete',
+                                child: ListTile(
+                                  leading: Icon(Icons.delete, color: Colors.red),
+                                  title: Text('Sil', style: TextStyle(color: Colors.red)),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _restoreFromGoogleDrive(String fileId, String fileName) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Google Drive Geri Yükle'),
+        content: Text(
+          '$fileName dosyasından geri yükleme yapılacak.\n\n'
+          'Mevcut veriler silinecektir. Devam etmek istiyor musunuz?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('İptal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.orange),
+            child: const Text('Geri Yükle'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    setState(() => _isGoogleDriveRestoring = true);
+
+    try {
+      final service = ref.read(googleDriveServiceProvider);
+      final result = await service.restoreFromGoogleDrive(fileId);
+
+      if (!mounted) return;
+
+      if (result.isSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Geri yükleme başarılı. Uygulama yeniden başlatılmalı.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 5),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.error ?? 'Geri yükleme başarısız'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isGoogleDriveRestoring = false);
+      }
+    }
+  }
+
+  void _showPrivacyPolicyDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Gizlilik'),
-        content: const SingleChildScrollView(
+        title: Row(
+          children: [
+            Icon(Icons.privacy_tip, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 12),
+            const Expanded(child: Text('Gizlilik Politikası')),
+          ],
+        ),
+        content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '🔒 Verileriniz Güvende',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.verified_user, color: Colors.green, size: 20),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'KVKK ve GDPR Uyumlu',
+                        style: TextStyle(fontWeight: FontWeight.w600, color: Colors.green),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              SizedBox(height: 12),
-              Text(
+              const SizedBox(height: 16),
+              const Text(
+                '🔒 Verileriniz Güvende',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              const SizedBox(height: 8),
+              const Text(
                 '• Tüm veriler sadece cihazınızda saklanır\n'
                 '• İnternet bağlantısı gerektirmez\n'
                 '• Bulut veya sunuculara veri gönderilmez\n'
                 '• OCR işlemi tamamen cihaz üzerinde yapılır\n'
-                '• PIN ile uygulama kilidi\n'
-                '• Yerel yedekleme ile veri kaybını önleme',
+                '• PIN ve biyometrik kilitleme desteği\n'
+                '• Şifreli yedekleme ile veri güvenliği',
+                style: TextStyle(height: 1.5),
               ),
-              SizedBox(height: 16),
-              Text(
+              const SizedBox(height: 16),
+              const Text(
                 '📱 Offline-First Tasarım',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
-              SizedBox(height: 8),
-              Text(
+              const SizedBox(height: 8),
+              const Text(
                 'Bu uygulama tamamen çevrimdışı çalışacak şekilde tasarlanmıştır. '
                 'Müvekkil bilgileriniz ve dava dosyalarınız asla cihazınızı terk etmez.',
+                style: TextStyle(height: 1.5),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                '☁️ İsteğe Bağlı Bulut Yedekleme',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Google Drive yedeklemesi tamamen isteğe bağlıdır. '
+                'Yedekleriniz şifreli olarak sizin hesabınızda saklanır.',
+                style: TextStyle(height: 1.5),
+              ),
+              const SizedBox(height: 20),
+              const Divider(),
+              const SizedBox(height: 12),
+              const Text(
+                'Detaylı gizlilik politikamızı okumak için aşağıdaki butona tıklayın.',
+                style: TextStyle(fontSize: 13, color: Colors.grey),
               ),
             ],
           ),
         ),
         actions: [
-          FilledButton(
+          TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anladım'),
+            child: const Text('Kapat'),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              Navigator.pop(context);
+              await _openPrivacyPolicy();
+            },
+            icon: const Icon(Icons.open_in_new, size: 18),
+            label: const Text('Tam Metni Oku'),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    final Uri url = Uri.parse(_privacyPolicyUrl);
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Gizlilik politikası sayfası açılamadı'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   String _formatSize(int bytes) {
